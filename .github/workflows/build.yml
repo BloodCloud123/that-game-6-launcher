@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      # The local config pins the target dir to a space-free path on F:;
+      # the runner has no F: drive, so point cargo somewhere normal.
+      - name: Fix target dir for CI
+        shell: pwsh
+        run: |
+          $p = "src-tauri/.cargo/config.toml"
+          (Get-Content $p -Raw).Replace('F:/tauri-target/that-game-6-launcher', 'target') | Set-Content $p -NoNewline
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: .
+          tagName: ${{ github.ref_name }}
+          releaseName: "That Game 6 Launcher ${{ github.ref_name }}"
+          releaseBody: "See RELEASE_NOTES.md for details."
+          releaseDraft: true
+          prerelease: false
