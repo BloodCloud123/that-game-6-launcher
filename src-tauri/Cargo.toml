@@ -1,6 +1,6 @@
 [package]
 name = "that-game-6-launcher"
-version = "1.0.0"
+version = "1.0.1"
 description = "Launcher and setup tool for That Game 6 (VIctory-NVIDIA)"
 authors = ["local"]
 edition = "2021"

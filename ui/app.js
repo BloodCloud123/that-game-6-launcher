@@ -344,11 +344,17 @@ function appWindow() {
 }
 $("btnMin").addEventListener("click", () => appWindow()?.minimize());
 $("btnMax").addEventListener("click", async () => {
-  const w = appWindow();
-  if (!w) return;
-  (await w.isMaximized()) ? w.unmaximize() : w.maximize();
+  try {
+    await appWindow()?.toggleMaximize();
+  } catch (e) {
+    console.error("maximize failed", e);
+  }
 });
 $("btnClose").addEventListener("click", () => appWindow()?.close());
+// Double-clicking the drag strip toggles maximize, like a normal title bar.
+document.querySelector(".titlebar")?.addEventListener("dblclick", () => {
+  try { appWindow()?.toggleMaximize(); } catch (e) {}
+});
 
 $("btnLang").addEventListener("click", () => applyLang(LANG === "en" ? "zh" : "en", true));
 
