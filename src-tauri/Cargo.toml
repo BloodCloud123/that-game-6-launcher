@@ -1,0 +1,28 @@
+[package]
+name = "that-game-6-launcher"
+version = "1.0.0"
+description = "Launcher and setup tool for That Game 6 (VIctory-NVIDIA)"
+authors = ["local"]
+edition = "2021"
+
+[lib]
+name = "that_game_6_launcher_lib"
+# "cdylib" (the Tauri template default, for mobile) makes MinGW's ld fail with
+# "export ordinal too large"; a desktop build only needs rlib.
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

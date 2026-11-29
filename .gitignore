@@ -1,0 +1,18 @@
+# Build output
+target/
+src-tauri/target/
+dist/
+
+# Local scratch / evidence screenshots
+*.png
+!ui/*.png
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# Tauri generated
+src-tauri/gen/

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>That Game 6 Launcher</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Cover: gradient by default, optional picture -->
+    <div class="bg">
+      <div class="bggrad"></div>
+      <img id="splash" alt="" />
+      <div class="bgshade"></div>
+    </div>
+
+    <!-- Frameless window: drag area + controls -->
+    <div class="titlebar" data-tauri-drag-region></div>
+    <div class="winctl">
+      <button id="btnLang" class="winbtn lang" title="Language / 语言">EN</button>
+      <button id="btnMin" class="winbtn" title="Minimize">–</button>
+      <button id="btnMax" class="winbtn" title="Maximize">▢</button>
+      <button id="btnClose" class="winbtn close" title="Close">✕</button>
+    </div>
+
+    <!-- Left rail -->
+    <aside class="rail">
+      <div class="railmark">6</div>
+      <div class="railspacer"></div>
+      <button class="railbtn" id="railSettings" title="Settings">⚙</button>
+    </aside>
+
+    <!-- Stage -->
+    <main class="stage">
+      <p class="kicker" data-i18n="kicker">VICTORY · XBOX SERIES COMPATIBILITY LAYER</p>
+      <h1 class="wordmark">THAT GAME<span class="spa"></span><span class="six">6</span></h1>
+
+      <div class="meta">
+        <span class="chip" id="status">…</span>
+        <span class="chip mono" id="verChip">victory.exe …</span>
+        <span class="chip" id="cacheChip">cache …</span>
+      </div>
+
+      <div class="bigactions">
+        <button class="ghostbtn" id="btnNotes" data-i18n="btn.notes">Update notes</button>
+        <button class="ghostbtn" id="btnSettings" data-i18n="btn.settings">Settings</button>
+      </div>
+
+      <div id="problems" class="problems"></div>
+
+      <section class="news">
+        <div class="tabs">
+          <button data-tab="status" class="on" data-i18n="tab.status">Status</button>
+          <button data-tab="update" data-i18n="tab.update">Update</button>
+          <button data-tab="log" data-i18n="tab.log">Log</button>
+        </div>
+
+        <div class="pane" id="pane-status">
+          <div class="line"><span data-i18n="row.game">Game files</span><b id="gameInfo">…</b></div>
+          <div class="line"><span data-i18n="row.emulator">Emulator</span><b id="runnerShort">…</b></div>
+          <div class="line"><span data-i18n="row.cache">Cache</span><b id="cacheShort">…</b></div>
+          <div class="line"><span data-i18n="row.process">Process</span><b id="procShort">…</b></div>
+        </div>
+
+        <div class="pane hidden" id="pane-update">
+          <pre class="upinfo" id="updateInfo" data-i18n="update.notChecked">Not checked yet.</pre>
+          <div class="row">
+            <button id="checkUpdate" data-i18n="update.check">Check for updates</button>
+            <button id="installUpdate" class="ghost" disabled data-i18n="update.install">Download &amp; install</button>
+          </div>
+          <details>
+            <summary data-i18n="update.notesSummary">Release notes (first 600 chars)</summary>
+            <pre class="notes" id="updateNotes"></pre>
+          </details>
+        </div>
+
+        <div class="pane hidden" id="pane-log">
+          <pre class="log" id="log" data-i18n="log.none">(no log yet)</pre>
+          <button id="refreshLog" class="ghost small" data-i18n="log.refresh">Refresh</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Play bar -->
+    <div class="playbar">
+      <button class="roundbtn" id="btnMenu" title="More">☰</button>
+      <button class="playbtn" id="play" data-i18n="play.play">Play</button>
+    </div>
+    <div class="menu hidden" id="menu">
+      <button id="stop" data-i18n="menu.stop">Stop process</button>
+      <button id="btnRebuild" data-i18n="menu.rebuild">Rebuild cache</button>
+      <button id="openConfig" data-i18n="menu.openConfig">Open config folder</button>
+      <button id="btnSettings2" data-i18n="menu.settings">Settings…</button>
+    </div>
+
+    <!-- Cache rebuild banner -->
+    <div class="banner hidden" id="banner">
+      <div class="bannertext">
+        <strong data-i18n="banner.title">Cache rebuild needed</strong>
+        <span id="bannerText"></span>
+      </div>
+      <div class="bannerbtns">
+        <button id="rebuildNow" class="warn" data-i18n="banner.rebuild">Rebuild now</button>
+        <button id="bannerLater" class="ghost small" data-i18n="banner.later">Later</button>
+      </div>
+    </div>
+
+    <!-- Settings drawer -->
+    <div class="drawerscrim hidden" id="drawerScrim"></div>
+    <aside class="drawer" id="drawer">
+      <header>
+        <h2 data-i18n="drawer.title">Settings</h2>
+        <button id="drawerClose" class="ghost small">✕</button>
+      </header>
+      <div class="drawerbody">
+        <h3 data-i18n="sec.cover">Cover</h3>
+        <div class="field">
+          <label data-i18n="cover.source">Source</label>
+          <select id="coverMode">
+            <option value="auto" data-i18n="cover.auto">Automatic (xbs_splash.png in the game folder)</option>
+            <option value="gradient" data-i18n="cover.gradient">Gradient (default)</option>
+            <option value="file" data-i18n="cover.file">Custom picture…</option>
+          </select>
+        </div>
+        <div class="field hidden" id="coverPathField">
+          <label data-i18n="cover.path">Image path</label>
+          <div class="row">
+            <input id="coverPath" placeholder="C:\Pictures\cover.png" />
+            <button id="pickCover" data-i18n="cover.choose">Choose…</button>
+            <button id="useGameCover" data-i18n="cover.useGame">Use game folder image</button>
+          </div>
+        </div>
+        <div class="sub" id="coverInfo"></div>
+
+        <h3 data-i18n="sec.paths">Paths</h3>
+        <div class="field">
+          <label data-i18n="paths.game">Game folder (contains game_scarlett_master.exe and .rpf)</label>
+          <div class="row">
+            <input id="gameDir" data-i18n-ph="paths.gamePh" placeholder="e.g. D:\Games\GTA6.Xbox.v1.0.2.1" />
+            <button data-pick="game" data-i18n="paths.detect">Detect</button>
+            <button data-open="game" data-i18n="paths.open">Open</button>
+          </div>
+          <div class="sub" id="gameDetail"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="paths.cache">Cache folder (VICTORY_CACHE_DIR)</label>
+          <div class="row">
+            <input id="cacheDir" data-i18n-ph="paths.emptyPh" placeholder="empty = derived" />
+            <button data-open="cache" data-i18n="paths.open">Open</button>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="paths.home">Data folder (VICTORY_HOME)</label>
+          <div class="row">
+            <input id="homeDir" data-i18n-ph="paths.emptyPh" placeholder="empty = derived" />
+            <button data-open="home" data-i18n="paths.open">Open</button>
+            <button id="derive" data-i18n="paths.derive">Derive from game folder</button>
+          </div>
+        </div>
+
+        <h3 data-i18n="sec.emulator">Emulator</h3>
+        <div class="sub" id="runnerInfo"></div>
+        <div class="field">
+          <label data-i18n="emu.copyLabel">Copy victory.exe from disk</label>
+          <div class="row">
+            <input id="runnerSrc" data-i18n-ph="emu.srcPh" placeholder="Full path to victory.exe" />
+            <button id="copyRunner" data-i18n="emu.copyBtn">Copy &amp; verify</button>
+            <button id="dlRunner" data-i18n="emu.dlBtn">Download latest</button>
+          </div>
+        </div>
+        <details>
+          <summary data-i18n="emu.adv">Advanced: download URL, release API, expected hash</summary>
+          <div class="field">
+            <label data-i18n="emu.url">Download URL (runner_url)</label>
+            <input id="runnerUrl" />
+          </div>
+          <div class="field">
+            <label data-i18n="emu.api">Release API (release_api)</label>
+            <input id="releaseApi" />
+          </div>
+          <div class="field">
+            <label data-i18n="emu.sha">Expected SHA-256 (empty = no check)</label>
+            <input id="runnerSha" />
+          </div>
+        </details>
+
+        <h3 data-i18n="sec.launch">Launch</h3>
+        <div class="grid">
+          <div class="field">
+            <label data-i18n="launch.console">Console</label>
+            <select id="console">
+              <option value="series-s" data-i18n="launch.s">Series S (faster)</option>
+              <option value="series-x" data-i18n="launch.x">Series X (higher quality)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="launch.res">Picture size</label>
+            <select id="menuRes">
+              <option value="1080to1440" data-i18n="res.1080">1080p render → 1440p output</option>
+              <option value="1440" data-i18n="res.1440">1440p</option>
+              <option value="4k" data-i18n="res.4k">4K</option>
+              <option value="720" data-i18n="res.720">720p</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="launch.fg">Frame generation</label>
+            <select id="fgType">
+              <option value="dlss" data-i18n="fg.dlss">DLSS frame generation</option>
+              <option value="fsr" data-i18n="fg.fsr">FSR 3 frame generation (max 2×)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="launch.mult">Multiplier</label>
+            <select id="framegen">
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+              <option value="4">4×</option>
+              <option value="5">5×</option>
+              <option value="6">6×</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="launch.log">Log level</label>
+            <select id="logLevel">
+              <option value="warn" data-i18n="log.warn">warn (less CPU)</option>
+              <option value="info" data-i18n="log.info">info (diagnostics)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>MFG Unlocker</label>
+            <label class="check"><input type="checkbox" id="mfg" /> <span data-i18n="launch.mfg">Load (DLSS frame gen on RTX 20/30)</span></label>
+          </div>
+        </div>
+        <div class="sub" id="settingsPath"></div>
+
+        <h3 data-i18n="sec.prepare">Prepare</h3>
+        <div class="row">
+          <button data-prep="get-dlss" data-i18n="prep.dlss">Download DLSS</button>
+          <button data-prep="get-fsr" data-i18n="prep.fsr">Download FSR 3</button>
+          <button data-prep="get-mfg" data-i18n="prep.mfg">Download MFG</button>
+          <button data-prep="shaders" data-i18n="prep.shaders">Rebuild shaders</button>
+          <button data-prep="preload" data-i18n="prep.preload">Full preload</button>
+        </div>
+        <pre class="out" id="prepOut" data-i18n="prep.none">(not run yet)</pre>
+
+        <div class="drawerfoot">
+          <button id="save" class="primary small" data-i18n="foot.save">Save config</button>
+          <span class="hint" id="hint"></span>
+        </div>
+      </div>
+    </aside>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+[build]
+# MinGW's windres does not cope with spaces in the target path, so keep the
+# build output on a space-free path (same trick as the working hello-tauri).
+target-dir = "F:/tauri-target/that-game-6-launcher"
