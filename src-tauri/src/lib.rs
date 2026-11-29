@@ -1,7 +1,7 @@
-//! GTA6 Launcher: setup + launcher for VIctory-NVIDIA.
+//! That Game 6 Launcher: setup + launcher for VIctory-NVIDIA.
 //!
 //! Nothing about the machine is compiled in: every path and every option comes
-//! from `config.json` (%APPDATA%\GTA6Launcher\config.json). The defaults below
+//! from `config.json` (%APPDATA%\ThatGame6Launcher\config.json). The defaults below
 //! only describe the machine this was written on; the UI lets a new user change
 //! all of them before anything is started.
 
@@ -92,14 +92,7 @@ fn app_data_dir() -> PathBuf {
     let base = std::env::var("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("."));
-    let dir = base.join("ThatGame6Launcher");
-    // Keep the settings of older builds that stored them under GTA6Launcher.
-    let legacy = base.join("GTA6Launcher");
-    if !dir.exists() && legacy.is_dir() {
-        let _ = fs::create_dir_all(&dir);
-        let _ = fs::copy(legacy.join("config.json"), dir.join("config.json"));
-    }
-    dir
+    base.join("ThatGame6Launcher")
 }
 
 fn config_path() -> PathBuf {
@@ -215,7 +208,7 @@ fn newest_log(home: &str) -> Option<PathBuf> {
 
 /// The KEY=VALUE file the emulator's F1 menu writes; we own it here.
 fn write_emulator_settings(cfg: &Config) -> Result<(), String> {
-    let mut lines = vec!["# Written by GTA6 Launcher. Applied at the next start.".to_string()];
+    let mut lines = vec!["# Written by That Game 6 Launcher. Applied at the next start.".to_string()];
     lines.push("VICTORY_MOUSE_CAPTURE=".to_string());
     lines.push(format!("VICTORY_MENU_CONSOLE={}", cfg.console));
     lines.push(format!("VICTORY_MENU_RES={}", cfg.menu_res));
@@ -609,7 +602,7 @@ pub struct UpdateInfo {
 }
 
 fn fetch_release(cfg: &Config) -> Result<serde_json::Value, String> {
-    let tmp = std::env::temp_dir().join("gta6launcher-release.json");
+    let tmp = std::env::temp_dir().join("thatgame6-release.json");
     let _ = fs::remove_file(&tmp);
     curl_to_file(&cfg.release_api, &tmp)?;
     let text = fs::read_to_string(&tmp).map_err(|e| e.to_string())?;
@@ -876,5 +869,5 @@ pub fn run() {
             pick_cover
         ])
         .run(tauri::generate_context!())
-        .expect("error while running GTA6 Launcher");
+        .expect("error while running That Game 6 Launcher");
 }

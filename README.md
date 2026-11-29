@@ -1,207 +1,256 @@
-# That Game 6 Launcher (Tauri 2)
+# That Game 6 Launcher
 
-A launcher/setup wizard for the Xbox Series build of **That Game 6** (the title is never
-abbreviated with its real branding anywhere in the app). Layout follows the miHoYo launcher:
-**full-bleed cover + left information layer + bottom info card + bottom-right big button + right settings drawer**,
-with a frameless custom title bar.
+A Windows launcher and setup wizard for running **That Game 6** (Xbox Series build) through the
+VIctory-NVIDIA compatibility layer.
 
-Nothing is hard-coded: paths, emulator source and every launch option live in the config file, so a
-freshly installed copy is empty and asks on first run. Built and verified locally (release exe + NSIS, see `dist\`).
+The interface follows the miHoYo launcher layout — full-bleed cover, information column on the
+left, tabbed card at the bottom, one big button bottom-right, settings in a slide-out drawer —
+with a neon-sunset skin and a frameless custom title bar.
 
-**Interface language: English by default, 中文 available.** The brand names — *That Game 6* and *GTA6* —
-stay in English in both languages.
+- **English by default, 中文 switchable** at runtime. Product names stay English in both languages.
+- **Nothing hard-coded**: the game folder, emulator source and every launch option live in a config
+  file, so the installer ships empty and asks on first run.
+- **Made for people who only own the game files**: install the emulator (SHA-256 verified), fetch
+  the DLSS/FSR/MFG runtimes and pre-build shaders — all as buttons.
+- **Update checker** against the author's GitHub releases, with hash verification and a one-click
+  rollback copy.
+- **No game assets are redistributed.** The cover is a gradient by default; the game's own splash
+  art is only read locally from your install.
 
-## Interface
+---
 
-```
-┌─ 6 ───────────────────────────────────────────────── EN – ▢ ✕ ─────────┐
-│                                                                         │
-│   VICTORY · XBOX SERIES COMPATIBILITY LAYER                             │
-│   THAT GAME 6                              ┌──── cover (xbs_splash) ──┐ │
-│   [Not running] [victory 1039c044…] [Cache ✓]                          │ │
-│   [Update notes] [Settings]                │   (slow drift animation) │ │
-│                                             │                          │ │
-│   ┌ Status │ Update │ Log ┐                │                          │ │
-│   │ Game files   Ready · 12 .rpf           │       ( ☰ ) [ PLAY ]     │ │
-│   │ Emulator     In place                   │                          │ │
-│   │ Cache        Matches version            │                          │ │
-│   └ Process      Not running ┘              │                          │ │
-└─────────────────────────────────────────────────────────────────────────┘
-```
+## 1. What you need
 
-- **Left rail**: `6` badge on top, settings gear at the bottom
-- **Bottom-right**: big `PLAY` button (gold gradient) + `☰` menu (stop / rebuild cache / config folder / settings)
-- **Bottom info card**: tabs `Status` (4 live rows), `Update` (GitHub check + install), `Log` (last 30 lines)
-- **Right drawer**: everything configurable (cover, paths, emulator, launch, prepare)
-- **Top bar**: language switch (`EN` ⇄ `中`), minimize, maximize, close
+| Requirement | Notes |
+| --- | --- |
+| Windows 10 or 11, 64-bit | WebView2 runtime (the installer downloads it if missing) |
+| Your own copy of the game files | A folder containing `game_scarlett_master.exe` and the `.rpf` archives |
+| A DirectX 12 GPU | NVIDIA RTX recommended for the frame-generation options |
+| ~4 GB of disk for caches | Shader and pipeline caches live outside the game folder |
 
-## Languages
+The launcher never downloads the game. It only sets up the compatibility layer around files you
+already have.
 
-| `language` | UI | Brand |
-|---|---|---|
-| `"en"` (default) | English | *That Game 6* / *GTA6* stay English |
-| `"zh"` | 中文 | *That Game 6* / *GTA6* stay English |
+---
 
-The `EN`/`中` button in the title bar switches instantly and persists to the config. Rust-side
-diagnostics come back as stable codes (`no_game_dir`, `game_exe_missing|<exe>`, …) and are rendered
-through the dictionary, so nothing is baked into one language.
+## 2. Quick start (first run)
 
-## Cover (switchable, gradient by default)
+Install with `That Game 6 Launcher_1.0.0_x64-setup.exe` (per-user, no admin rights needed) or run
+the portable `that-game-6-launcher.exe`.
 
-| Mode | `cover_image` | Behaviour |
-|---|---|---|
-| **Automatic** (default) | `""` | Uses `xbs_splash.png` from the game folder (`xbs_splash.png/jpg`, `cover.png/jpg`, `splash.png` tried in order); falls back to the gradient |
-| **Gradient** | `"none"` | Pure neon gradient, no picture at all |
-| **Custom picture** | absolute path | png/jpg/jpeg/webp/bmp/gif, max 32 MB |
+**Step 1 — open the settings drawer.** Click `Settings` in the middle of the screen, or the gear
+at the bottom of the left rail.
 
-- `Choose…` opens the native Windows file dialog (PowerShell `OpenFileDialog`, no extra crate)
-- `Use game folder image` switches back to Automatic
-- The picture is read by the backend as a `data:` URL (`cover_data_url`) and cached by "mtime + size",
-  so the 2.4 MB file is not re-read every 3 seconds
-- Missing/corrupt pictures fall back to the gradient with a note instead of a blank window
+**Step 2 — point it at your game folder.** Under *Paths → Game folder*, paste the folder that holds
+`game_scarlett_master.exe`, then press `Detect`. You should see
+`game_scarlett_master.exe: present · .rpf: <n>`.
 
-> Distributing with the default gradient means the installer ships **no game assets at all**.
-
-## Installing from game files only
-
-A recipient who owns the dump (`GTA6.Xbox.v1.0.2.1` + `game_scarlett_master.exe`) is missing three things:
-the emulator `victory.exe`, the shader cache, and DLSS/FSR/MFG runtimes. All are buttons:
+**Step 3 — derive the cache and data folders.** Press `Derive from game folder` under *Data folder*.
+It fills in two sibling folders next to your game:
 
 ```
-1) pick the game folder → Detect confirms game_scarlett_master.exe and .rpf files
-2) install emulator     → Download latest (config runner_url) or Copy & verify (SHA-256)
-3) fetch runtimes       → Download DLSS / FSR 3 / MFG
-4) optional             → Rebuild shaders / Full preload
-5) Play                 → writes victory-settings.txt, injects env vars, launches
+<parent of your game folder>\ThatGame6Launcher\cache    <- shaders and pipelines, several GB
+<parent of your game folder>\ThatGame6Launcher\data     <- saves, logs, emulator settings
 ```
 
-## Update check / one-click upgrade
+You can pick any other location; keeping them off the system drive is the point.
 
-`Update` tab:
+**Step 4 — install the emulator.** Under *Emulator*, press `Download latest` — it fetches the
+newest `victory.exe` from the configured release URL and writes it next to
+`game_scarlett_master.exe`. If you already have the file, use `Copy & verify` with its path
+instead; both check SHA-256 when an expected hash is configured.
 
-- **Check for updates** — calls `release_api` (GitHub Releases `latest`), reads tag, publish date,
-  asset size and **the author's published SHA-256**, compares with the local `victory.exe`
-- **Download & install** — downloads the asset, **requires the SHA-256 to equal GitHub's digest**,
-  backs the old exe up as `victory.exe.bak-<tag>`, then replaces it; a mismatch is discarded
+The panel underneath should read `victory.exe: present` with its SHA-256.
 
-Only `curl.exe` + `serde_json` are used, no extra networking crates.
+**Step 5 — fetch the runtimes.** Press `Download DLSS`, `Download FSR 3` and `Download MFG` once.
+They land in the data folder and only need refreshing after a driver or emulator update.
 
-> Upstream v2026.11.29.01 has a confirmed memory regression (issue #2385); the author recommends
-> staying on v2026.11.28.03 until the fix lands. The launcher therefore never upgrades by itself.
+**Step 6 — build the shader cache.** Press `Rebuild shaders`. This takes a few minutes and makes
+the first launch far less stuttery. `Full preload` afterwards is slower but pre-builds the GPU
+pipelines too — worth running once if you have the patience.
 
-## Cache rebuild prompt after an update
+**Step 7 — press `Play`.** The emulator window appears after a few tens of seconds. Use a
+**controller**: the launcher deliberately leaves keyboard mapping off.
 
-Caches are tied to the exe build, tracked with `built_sha`:
+> After the first boots the cache is warm; later starts are much faster.
 
-| When | What happens |
-|---|---|
-| `built_sha` ≠ current SHA | Banner: **Cache rebuild needed**, with *Rebuild now* / *Later* |
-| *Rebuild now* | Runs `victory.exe shaders`, output streamed into the drawer's Prepare box |
-| `shaders` / `preload` succeed | Current SHA is written to `built_sha`; banner disappears, chip shows `Cache ✓` |
-| No cache yet | Same prompt, so a fresh install never starts with a stutter festival |
+---
 
-`Save config` never overwrites `built_sha` (the backend preserves it).
+## 3. Everyday use
 
-## Config file (single source of truth)
+| What you want | Where |
+| --- | --- |
+| Play | the big `Play` button, bottom right |
+| Stop a running game | `☰` → `Stop process` |
+| Change resolution / console / frame generation | `Settings` → *Launch* → `Save config` |
+| See whether the game is running | the `Status` tab, or the chip next to the title |
+| Read the last log lines | the `Log` tab |
+| Open the config file's folder | `☰` → `Open config folder` |
+| Rebuild caches after an update | `☰` → `Rebuild cache` |
 
-`%APPDATA%\ThatGame6Launcher\config.json` (older `GTA6Launcher` configs are migrated automatically):
+Launch options map to the emulator's own settings file (`victory-settings.txt` in the data
+folder). The launcher rewrites it on every start, so edit them here, not there.
+
+### Update check
+
+The `Update` tab asks GitHub for the newest release and compares **the author's published SHA-256**
+with your local `victory.exe`:
+
+```
+Latest     : v2026.11.29.01
+Published  : 2026-11-29T08:27:17Z
+Asset      : victory.exe (15.05 MB)
+Latest SHA : 0d3dae51...
+Local SHA  : 1039c044...
+Verdict    : update available
+```
+
+`Download & install` only replaces the file when the hash matches; the previous build is kept as
+`victory.exe.bak-<tag>`, so you can always copy it back. The launcher never upgrades silently —
+read the release notes first, some builds regress performance.
+
+### The cache prompt
+
+Caches belong to a specific emulator build. The launcher remembers which build the cache was made
+for, and shows a banner when they no longer match:
+
+- **Rebuild now** runs `victory.exe shaders` with live output in the drawer
+- **Later** hides the banner for this session
+- The status tab shows `Cache: Matches version` once they line up again
+
+---
+
+## 4. Language
+
+Use the `EN` / `中` button in the title bar. The choice is saved to the config and applied at the
+next start. Product names — *That Game 6* — are never translated.
+
+---
+
+## 5. Cover picture
+
+*Settings → Cover*:
+
+| Mode | Effect |
+| --- | --- |
+| Automatic | Uses the splash image inside your game folder (`xbs_splash.png`, `cover.png`, …) |
+| Gradient | Neon gradient, no picture at all (default, and what a fresh install shows) |
+| Custom | `Choose…` opens a file dialog; png/jpg/webp/bmp up to 32 MB |
+
+Because the default is a gradient, the installer contains no artwork belonging to anyone else.
+
+---
+
+## 6. Troubleshooting
+
+**`0x8007000e` / “out of memory” in the log, or a frozen picture.**
+The emulator asked for more video memory than the card has free. Close browsers, overlays and
+recording tools, then retry. On 12 GB cards also lower *Launch → Picture size* and prefer the
+Series S profile. The `Log` tab shows the failing pipeline stages.
+
+**The screen stays black or grey.**
+Almost always a cache or shader problem: `☰` → `Rebuild cache`, then start again. If the log shows
+a driver error right after launch, reboot — a previous run may have left the GPU in a bad state.
+
+**Nothing reacts to the controller.**
+Start the game with the controller already connected. Check that `victory.exe` in the log lists
+your pad; the launcher keeps keyboard mapping off on purpose, so a gamepad is required.
+
+**It refuses to start / `victory.exe` missing.**
+Set the game folder, then `Download latest` (or `Copy & verify`) under *Emulator*.
+
+**Frame rate is fine but controls feel laggy.**
+Frame generation multiplies displayed frames, not game logic. Lower the multiplier under
+*Launch → Multiplier* if input feels heavy.
+
+---
+
+## 7. Config reference
+
+`%APPDATA%\ThatGame6Launcher\config.json` — every widget in the UI writes here.
 
 ```json
 {
-  "game_dir": "F:\\GTA6\\GTA6.Xbox.v1.0.2.1",
-  "cache_dir": "F:\\GTA6\\VIctory\\cache",
-  "home_dir": "F:\\GTA6\\VIctory\\victory-home",
+  "game_dir": "D:\\Games\\ThatGame6.Xbox.v1.0.2.1",
+  "cache_dir": "D:\\Games\\ThatGame6Launcher\\cache",
+  "home_dir": "D:\\Games\\ThatGame6Launcher\\data",
   "log_level": "warn",
   "console": "series-s",
   "fg_type": "dlss",
   "framegen": 3,
   "mfg": true,
   "menu_res": "1080to1440",
-  "runner_url": "https://github.com/trustno1-coder/VIctory-NVIDIA/releases/latest/download/victory.exe",
+  "runner_url": "https://github.com/<author>/<repo>/releases/latest/download/victory.exe",
   "runner_sha256": "",
-  "release_api": "https://api.github.com/repos/trustno1-coder/VIctory-NVIDIA/releases/latest",
+  "release_api": "https://api.github.com/repos/<author>/<repo>/releases/latest",
   "built_sha": "1039c044...",
   "cover_image": "",
   "language": "en"
 }
 ```
 
-- Every widget maps to a key here; **no absolute path is baked into the binary**; missing keys fall back
-  to defaults (`#[serde(default)]`)
-- `cache_dir` / `home_dir` can be derived from the game folder (`<parent>\ThatGame6Launcher\{cache,data}`)
-- Keyboard mapping (`VICTORY_MNK`) is deliberately never written: gamepad first
+| Key | Meaning |
+| --- | --- |
+| `game_dir` | Folder holding `game_scarlett_master.exe` |
+| `cache_dir` / `home_dir` | Shader/pipeline cache and saves/logs/settings |
+| `log_level` | `warn` (quiet, less CPU) or `info` (diagnostics) |
+| `console` | `series-s` (faster) or `series-x` (higher quality) |
+| `menu_res` | `720`, `1080to1440`, `1440`, `4k` |
+| `fg_type` / `framegen` / `mfg` | Frame generation type, multiplier, unlocker |
+| `runner_url` / `runner_sha256` | Where to get `victory.exe` and its expected hash |
+| `release_api` | GitHub "latest release" endpoint used by the update checker |
+| `built_sha` | Which emulator build the cache was made for (maintained by the app) |
+| `cover_image` | `""` = automatic, `"none"` = gradient, otherwise an image path |
+| `language` | `en` or `zh` |
 
-Injected at launch: `VICTORY_CACHE_DIR`, `VICTORY_HOME`, `VICTORY_LOG`.
+Missing keys fall back to defaults, so hand-editing is safe.
 
-## Commands (Rust side)
+Injected into the emulator at launch: `VICTORY_CACHE_DIR`, `VICTORY_HOME`, `VICTORY_LOG`.
 
-| Command | Purpose |
-|---|---|
-| `state` | config + status + running + `needs_rebuild` |
-| `save_config` | writes `config.json` (preserves `built_sha`) |
-| `probe_game` / `derive_dirs` | validate the game folder / derive cache+data folders |
-| `install_runner` | `download` (curl + SHA-256) or `copy` |
-| `check_update` / `install_update` | latest release / verify + install with backup |
-| `cover_data_url` / `pick_cover` | cover as `data:` URL / native file dialog |
-| `prepare` | `get-dlss` `get-fsr` `get-mfg` `shaders` `preload`; records `built_sha` |
-| `launch` / `stop` | start / taskkill |
-| `open_path` / `tail_log` | open a folder / read the log tail |
+---
 
-## Build
+## 8. Build from source
+
+Rust + the Tauri 2 CLI are all that is needed; the frontend is plain HTML/CSS/JS with no bundler.
 
 ```powershell
-cd F:\GTA6\Launcher
-.\build.ps1            # release + NSIS
-.\build.ps1 -ExeOnly
-.\build.ps1 -Dev
+cargo install tauri-cli --version "^2"
+cd src-tauri
+cargo build --release          # or: tauri build
 ```
 
-Artifacts:
+Artifacts land in the directory pinned by `src-tauri/.cargo/config.toml`
+(`build.target-dir`) — a path without spaces, because MinGW's `windres` chokes on spaces.
 
-```
-F:\tauri-target\gta6-launcher\release\that-game-6-launcher.exe
-F:\tauri-target\gta6-launcher\release\bundle\nsis\That Game 6 Launcher_1.0.0_x64-setup.exe
-```
+GNU toolchain notes:
 
-> The output directory is pinned by `src-tauri\.cargo\config.toml` to `F:/tauri-target/...`:
-> MinGW's `windres` cannot handle paths with spaces.
-
-## GNU toolchain notes
-
-1. **`crate-type` must not include `cdylib`** — MinGW `ld` fails with `export ordinal too large: 89459`. Ours is `["rlib"]`.
+1. `crate-type` must not include `cdylib`, otherwise MinGW's `ld` fails with
+   `export ordinal too large`.
 2. `.rsrc merge failure: multiple non-default manifests` at link time is harmless.
-3. No MSVC here, so only **NSIS** is produced.
+3. Without MSVC only the NSIS installer is produced.
 
-## Distribution
+---
+
+## 9. Distributing
 
 ```
-that-game-6-launcher.exe                      ← portable (3.4 MB; WebView2 required)
-That Game 6 Launcher_1.0.0_x64-setup.exe      ← NSIS installer (1.26 MB, per-user, no admin)
-SHA256SUMS.txt
+that-game-6-launcher.exe                   portable build
+That Game 6 Launcher_1.0.0_x64-setup.exe   NSIS installer, per-user
+SHA256SUMS.txt                             hashes for both
 ```
 
-1. **Signing** — unsigned exes trip SmartScreen. Azure Trusted Signing or an OV/EV certificate; set the
-   thumbprint under `bundle.windows` and Tauri signs automatically.
-2. **WebView2** — currently `downloadBootstrapper` (~2 MB online); use `offlineInstaller` (~120 MB) for
-   offline installs.
-3. **Auto-update** — the launcher already has its own checker; for silent updates add
-   `tauri-plugin-updater` + `latest.json`.
+- Sign the binaries if you ship them widely — unsigned executables trip SmartScreen.
+- `WebView2` is fetched on demand (`downloadBootstrapper`); switch to `offlineInstaller` for
+  offline distribution at the cost of ~120 MB.
+- **Never bundle** the game files, the emulator binary, or DLSS/FSR DLLs. The launcher is a
+  downloader/settings UI; it redistributes none of that.
 
-### Never bundle
+---
 
-- The game itself (`.rpf`, `game_scarlett_master.exe`), `victory.exe`, DLSS/FSR DLLs.
-- Game artwork — the default cover is a gradient, so nothing copyrighted ships.
-- Saves, logs or caches.
+## 10. Licence
 
-## Local verification
+MIT for this launcher (see `LICENSE`). The compatibility layer it launches is a separate,
+GPL-3.0-or-later project and is not included here; if you modify and redistribute that emulator,
+its licence applies to it.
 
-- Build: `tauri build` ≈ 1 min, NSIS bundle OK (exe 3.39 MB / installer 1.26 MB)
-- Branding: window title, product name, exe name, AppData folder and all UI text say *That Game 6*;
-  the wordmark is `THAT GAME 6` with the `6` in the pink→orange gradient
-- Languages: English screenshot and 中文 screenshot both captured; brand stays English in both
-- Cover: Automatic loads `xbs_splash.png` from the game folder (verified); `none` falls back to gradient (verified)
-- Update check: returns `v2026.11.29.01`, asset 15.05 MB, latest SHA `0d3dae51…`, local `1039c044…`
-- Cache prompt: appears when `built_sha` is empty, disappears within 3 s once it matches
-- Fixed seven issues: MinGW `cdylib` export overflow, BOM in `config.json`, update buttons squeezed by flex,
-  `save_config` overwriting `built_sha`, `GTAVI` reading as one word, CSP blocking `data:` covers,
-  and PowerShell-mangled UTF-8 when patching files
+No game code, assets, DLLs or saves are part of this repository.

@@ -1,5 +1,5 @@
 <#
-    build.ps1 - 构建 GTA6 Launcher（Tauri 2）
+    build.ps1 - 构建 That Game 6 Launcher（Tauri 2）
 
     用法:
       .\build.ps1               # release + NSIS 安装包
@@ -47,9 +47,9 @@ try {
 }
 finally { Pop-Location }
 
-$target = 'F:/tauri-target/gta6-launcher/release'
+$target = 'F:/tauri-target/that-game-6-launcher/release'
 Write-Host "`n产物:" -ForegroundColor Green
-$exe = Join-Path $target 'gta6-launcher.exe'
+$exe = Join-Path $target 'that-game-6-launcher.exe'
 if (Test-Path $exe) { "  exe      : $exe  ({0:N2} MB)" -f ((Get-Item $exe).Length / 1MB) }
 Get-ChildItem (Join-Path $target 'bundle\nsis') -Filter *.exe -ErrorAction SilentlyContinue |
     ForEach-Object { "  安装包   : $($_.FullName)  ({0:N2} MB)" -f ($_.Length / 1MB) }

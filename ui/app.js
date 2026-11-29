@@ -1,7 +1,7 @@
 const invoke = window.__TAURI__.core.invoke;
 const $ = (id) => document.getElementById(id);
 
-/* Brand is never translated (per request: "That Game 6" and GTA6 stay English). */
+/* Brand is never translated: the product name stays English in every language. */
 const BRAND = "That Game 6";
 
 const I18N = {
@@ -52,7 +52,7 @@ const I18N = {
     "cover.fail": "Cover could not be shown, back to gradient",
     "sec.paths": "Paths",
     "paths.game": "Game folder (contains game_scarlett_master.exe and .rpf)",
-    "paths.gamePh": "e.g. D:\\Games\\GTA6.Xbox.v1.0.2.1",
+    "paths.gamePh": "e.g. D:\\Games\\ThatGame6.Xbox.v1.0.2.1",
     "paths.cache": "Cache folder (VICTORY_CACHE_DIR)",
     "paths.home": "Data folder (VICTORY_HOME)",
     "paths.emptyPh": "empty = derived",
@@ -200,7 +200,7 @@ const I18N = {
     "cover.fail": "封面图片无法显示，已退回渐变",
     "sec.paths": "路径",
     "paths.game": "游戏目录（含 game_scarlett_master.exe 与 .rpf）",
-    "paths.gamePh": "例如 D:\\Games\\GTA6.Xbox.v1.0.2.1",
+    "paths.gamePh": "例如 D:\\Games\\ThatGame6.Xbox.v1.0.2.1",
     "paths.cache": "缓存目录（VICTORY_CACHE_DIR）",
     "paths.home": "数据目录（VICTORY_HOME）",
     "paths.emptyPh": "留空则自动推导",
