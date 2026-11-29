@@ -1,4 +1,13 @@
-# That Game 6 Launcher v1.0.0
+# That Game 6 Launcher v1.0.1
+
+Fixes the title-bar buttons (minimize / maximize / close) — they were inert because the Tauri
+capability file only granted read-only window permissions. The window can now also be maximized by
+double-clicking the drag strip.
+
+Upgrade from 1.0.0 is recommended: the 1.0.0 window buttons did nothing.
+
+---
+## v1.0.0 highlights
 
 A Windows launcher and setup wizard for That Game 6 (Xbox Series build) running through the
 VIctory-NVIDIA compatibility layer. miHoYo-launcher-style layout, neon-sunset skin,
