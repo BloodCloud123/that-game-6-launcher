@@ -1,6 +1,6 @@
 # That Game 6 Launcher v1.0.1
 
-Fixes the title-bar buttons (minimize / maximize / close) — they were inert because the Tauri
+Fixes the title-bar buttons (minimize / maximize / close): they were inert because the Tauri
 capability file only granted read-only window permissions. The window can now also be maximized by
 double-clicking the drag strip.
 
